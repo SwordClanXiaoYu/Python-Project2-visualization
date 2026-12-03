@@ -1,26 +1,24 @@
-# 项目 2 · 鸢尾花分类可视化
+# 鸢尾花分类可视化
 
-[English](README.md) · [详细实验结果](SUMMARY.md)
+[English](README.md) · [实验结果与图件](SUMMARY.md)
 
-Python 程序设计课程项目：比较逻辑回归和随机森林在 Iris 数据上的预测，绘制三特征逻辑回归的决策平面，并追踪训练中平面如何运动、哪些样本因此改变预测类别。
+这是 Python 程序设计课程的项目 2。我用 Matplotlib 对比逻辑回归和随机森林的预测，再观察一个三维决策平面在训练中如何移动、哪些样本因此改变了预测类别。
 
-![三特征空间中的决策平面与 virginica 预测概率](outputs/report/spatial_pair.png)
+![三维决策平面与 virginica 的预测概率](outputs/report/spatial_pair.png)
 
-## 主要结果
+## 实现内容
 
-| 分析 | 结果 |
-| --- | --- |
-| 二维三分类 | 同一留出验证集上，逻辑回归判对 41/45（91.1%），随机森林判对 43/45（95.6%）。 |
-| 三维二分类 | 直接求出 `P(virginica) = 0.5` 的解析决策平面；规则网格展示平面之外的概率变化。 |
-| 训练扩展 | 4 个训练样本曾改判。第 50 轮已完成首末轮损失总降幅的 97.9%，最后一次改判在第 121 轮。 |
+1. **任务 1：对比两种分类器。** 用花瓣长和宽预测三个物种。两种模型用同一批样本训练和验证。图中分别显示预测类别和各物种的概率。
+2. **任务 2–3：绘制三维决策平面与概率图。** 加入花萼宽，只保留两个物种。用拟合后的参数求出 $P(\mathrm{virginica})=0.5$ 的平面，再在规则网格上查询预测概率。
+3. **任务 4：观察训练中的平面变化。** 另训一个二分类模型，记录 200 轮。每轮计算平面的朝向和有向偏移，并检查哪些样本改变了预测类别。
 
-二维结果来自留出验证集；三维二分类在选出的 100 个样本上拟合，训练扩展则在同一批样本上另行训练。因此，后两者不提供额外的验证准确率。
+## 实现分工
 
-[决策区域](outputs/report/regions_by_model.png) · [分类概率](outputs/report/probabilities_by_model.png) · [边界运动](outputs/task4/boundary_in_motion.png) · [平面运动学](outputs/task4/plane_kinematics.png)
+课程提供 [`main.py`](main.py)，负责读取数据、划分样本、拟合基本模型和调用绘图函数。本项目补全了 [`tasks.py`](tasks.py) 的四个绘图函数，并加入采样对照、报告组合图和训练扩展。任务 4 重新训练模型，不回放课件提供的状态。
 
-## 本地复现
+## 运行方法
 
-已用 Python 3.12 验证。建议先进入虚拟环境，再在项目根目录运行：
+下面的命令已在 Python 3.12 下验证。请在项目根目录运行，建议使用虚拟环境：
 
 ```bash
 python -m pip install -r requirements.txt
@@ -29,12 +27,32 @@ python report_figures.py
 python task4_kinematics.py
 ```
 
-- `main.py` 检查四个必做绘图函数，生成六张 PNG。使用 `--completed` 时，任何尚未实现的必做调用都会使检查失败。
-- `report_figures.py` 生成主图、报告组合图、采样对照（PNG/PDF）和 `outputs/figure_data.json`。
-- `task4_kinematics.py` 生成训练扩展图，并在 `outputs/task4/` 写入逐轮参数与样本改判记录（CSV）。
+`main.py` 在 `check-outputs/` 生成六张 PNG。加上 `--completed` 后，如果某个必做绘图函数未实现，程序会以错误状态退出。后两个命令在 `outputs/` 重建图件和数值结果；三个脚本都支持 `--out PATH` 指定其他目录。代码直接读取 [scikit-learn 内置的 Iris 数据集](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html)，不需要另下载数据或课件。
 
-仓库附有可直接查看的结果。三个脚本均支持 `--out PATH` 指定其他输出目录。数据来自 [scikit-learn 内置 Iris 数据集](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html)，不必另下载数据或课件。
+## 测试结果
 
-## 来源与实现分工
+二维实验按物种分层，取 105 个样本训练、45 个样本验证，随机种子为 42。
 
-[`main.py`](main.py) 是课程提供的数据与模型入口。本项目实现了 [`tasks.py`](tasks.py) 中的四个绘图函数、[`report_figures.py`](report_figures.py) 和 [`report_panels.py`](report_panels.py) 中的对比分析与组合图，以及 [`task4_kinematics.py`](task4_kinematics.py) 和 [`task4_story.py`](task4_story.py) 中的独立训练扩展。任务 4 不回放课程提供的训练状态；课件和可选回放文件不随本仓库分发。
+| 模型 | 验证集判对数 | 准确率 |
+| --- | ---: | ---: |
+| 逻辑回归 | 41/45 | 91.1% |
+| 随机森林 | 43/45 | 95.6% |
+
+三维模型和任务 4 各自用两个物种的全部 100 个样本拟合，不报告验证准确率。任务 4 中，4 个样本各改判一次。第 50 轮已完成首末轮损失总降幅的 97.9%，最后一次改判发生在第 121 轮。
+
+## 仓库说明
+
+| 文件 | 用途 |
+| --- | --- |
+| [`report_figures.py`](report_figures.py)、[`report_panels.py`](report_panels.py) | 绘制主图、报告组合图和采样对照图。 |
+| [`task4_kinematics.py`](task4_kinematics.py)、[`task4_story.py`](task4_story.py) | 训练扩展模型，绘制平面轨迹与样本改判。 |
+| [`outputs/vector/`](outputs/vector/) · [`outputs/report/`](outputs/report/) · [`outputs/comparisons/`](outputs/comparisons/) | 六张主图的 PDF、报告组合图和采样对照图。 |
+| [`outputs/task4/`](outputs/task4/) | 训练扩展的 PNG 和 PDF 图件。 |
+| [`figure_data.json`](outputs/figure_data.json) · [`plane_trace.csv`](outputs/task4/plane_trace.csv) · [`prediction_switches.csv`](outputs/task4/prediction_switches.csv) | 验证结果、逐轮测量和改判记录。 |
+| [`SUMMARY.md`](SUMMARY.md) | 读图说明、采样检验和实验细节。 |
+
+仓库未收录课程课件、可选回放数据和实验报告。前一个课程项目：[用 NumPy 实现 ViT 图像编码器](https://github.com/SwordClanXiaoYu/-Python-Project1-numpy-image-encoder)。
+
+## AI 辅助说明
+
+Codex 协助编写和检查绘图、复现代码，并整理文档；Gemini 协助润色实验报告。实验数值由项目脚本运行得到。

@@ -1,26 +1,24 @@
-# Project 2 · Iris Classifier Visualization
+# Project 2: Visualizing Iris Classifiers
 
-[简体中文](README.zh.md) · [Detailed results (中文)](SUMMARY.md)
+[简体中文](README.zh.md) · [Detailed results (Chinese)](SUMMARY.md)
 
-A completed Python course project comparing Logistic Regression and Random Forest on Iris, visualizing a three-feature decision plane, and tracking how that plane moves during training.
+This project uses Matplotlib to compare logistic regression and random forest on the Iris dataset. It also shows how a binary classifier's decision plane moves during training and when that movement changes a prediction.
 
-![A decision plane and the predicted probability of virginica in three-feature space](outputs/report/spatial_pair.png)
+![The decision plane and predicted probabilities for virginica](outputs/report/spatial_pair.png)
 
-## Results at a glance
+## What the project does
 
-| Analysis | Result |
-| --- | --- |
-| Two-feature, three-class comparison | Logistic Regression: 41/45 (91.1%); Random Forest: 43/45 (95.6%) on the same held-out split. |
-| Three-feature binary model | The decision plane is computed analytically at `P(virginica) = 0.5`; a regular 3D grid shows probabilities away from the plane. |
-| Training extension | Four training samples changed prediction. The last switch was at epoch 121, after 97.9% of the net training loss decrease had already occurred by epoch 50. |
+1. **Task 1 — Compare two classifiers.** Use petal length and width to plot predicted classes and class probabilities for three species.
+2. **Tasks 2–3 — Plot a decision plane and a 3D probability field.** Fit a binary logistic regression model with sepal width as a third feature. Solve for the $P(\mathrm{virginica})=0.5$ plane directly from the model. Evaluate probabilities on a grid to show how they change on either side.
+3. **Task 4 — Track the plane during training.** Train a separate binary model for 200 epochs. Track the plane's orientation, its signed offset from the sample mean, and the samples whose predicted class changes.
 
-The two-feature comparison is a held-out evaluation. The 3D binary fit uses all 100 selected samples, and the extension tracks a separate training run on those samples; neither provides an additional validation score.
+## Implementation and course materials
 
-[Decision regions](outputs/report/regions_by_model.png) · [Class probabilities](outputs/report/probabilities_by_model.png) · [Boundary in motion](outputs/task4/boundary_in_motion.png) · [Plane kinematics](outputs/task4/plane_kinematics.png)
+The course supplied [`main.py`](main.py), which loads the data, splits the samples, fits the base models, and calls the plotting functions. The project adds the four plotting functions in [`tasks.py`](tasks.py), the sampling comparisons and report panels, and the training extension. The extension trains its own model instead of replaying the course's saved states.
 
 ## Run locally
 
-Use Python 3.12 (tested). From the repository root, preferably in a virtual environment:
+The project was tested with Python 3.12. From the repository root, preferably in a virtual environment:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -29,12 +27,32 @@ python report_figures.py
 python task4_kinematics.py
 ```
 
-- `main.py` checks the four required plotting functions and writes six PNGs. With `--completed`, any unfinished required call makes the check fail.
-- `report_figures.py` regenerates the main plots, report panels, sampling comparisons (PNG/PDF), and `outputs/figure_data.json`.
-- `task4_kinematics.py` regenerates the training-extension plots and the two CSVs in `outputs/task4/`.
+`main.py` generates six PNGs in `check-outputs/`. With `--completed`, it exits with an error if any required plotting call is unimplemented. The other two commands regenerate the report figures and numerical results under `outputs/`. Use `--out PATH` to choose a different directory. The scripts load [Iris from scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html), so there are no separate data files to download.
 
-The repository includes generated results for browsing. Each script accepts `--out PATH` to write elsewhere. The data are loaded from [scikit-learn's bundled Iris dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html); no separate data download or course files are required to run the project.
+## Results
 
-## Source and contributions
+Both classifiers use the same stratified split: 105 samples for training and 45 for validation, with seed 42.
 
-The course supplied [`main.py`](main.py), which sets up the data and models. The project implementation consists of the four plotting functions in [`tasks.py`](tasks.py), the comparisons and report panels in [`report_figures.py`](report_figures.py) and [`report_panels.py`](report_panels.py), and the independently trained extension in [`task4_kinematics.py`](task4_kinematics.py) and [`task4_story.py`](task4_story.py). The extension does not replay course-provided training states. Course handouts and optional replay files are not distributed here.
+| Model | Correct on validation set | Accuracy |
+| --- | ---: | ---: |
+| Logistic regression | 41/45 | 91.1% |
+| Random forest | 43/45 | 95.6% |
+
+The 3D model and the training extension both fit all 100 samples from the two selected species. Neither reports a validation accuracy. In Task 4, four samples change predicted class, each once. By epoch 50, 97.9% of the loss decrease from epoch 1 to 200 has already occurred. The last prediction change comes at epoch 121.
+
+## Repository guide
+
+| Files | Contents |
+| --- | --- |
+| [`report_figures.py`](report_figures.py), [`report_panels.py`](report_panels.py) | Regenerate the core figures, the report panels, and the sampling comparisons. |
+| [`task4_kinematics.py`](task4_kinematics.py), [`task4_story.py`](task4_story.py) | Train the binary model and plot changes in the plane and its predictions. |
+| [`outputs/vector/`](outputs/vector/) · [`outputs/report/`](outputs/report/) · [`outputs/comparisons/`](outputs/comparisons/) | Core PDFs, combined panels for the report, and sampling comparisons. |
+| [`outputs/task4/`](outputs/task4/) | Training plots in PNG and PDF. |
+| [`figure_data.json`](outputs/figure_data.json) · [`plane_trace.csv`](outputs/task4/plane_trace.csv) · [`prediction_switches.csv`](outputs/task4/prediction_switches.csv) | Validation results, per-epoch measurements, and the four prediction changes. |
+| [`SUMMARY.md`](SUMMARY.md) | Figure guide, sampling checks, and experimental details. |
+
+The course slides, optional saved training states, and the report itself are not included. Related course project: [Project 1 — NumPy image encoder](https://github.com/SwordClanXiaoYu/-Python-Project1-numpy-image-encoder).
+
+## AI assistance
+
+Codex helped write and check the plotting and reproduction code, and edit the documentation. Gemini helped edit the report text. The numerical results come from running the project scripts.
