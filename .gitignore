@@ -1,0 +1,22 @@
+# Local course material (not required by the runnable project)
+/data/
+/task-sources/
+
+# Local checks and upload bundle; curated figures in outputs/ are included
+/check-outputs/
+/github-upload.zip
+
+# Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
